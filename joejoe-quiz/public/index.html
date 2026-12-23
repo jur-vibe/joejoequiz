@@ -91,6 +91,46 @@ input.big{font-size:34px;text-align:center;font-weight:800;letter-spacing:3px;co
 .conf{position:fixed;top:-20px;z-index:99;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
 svg{max-width:100%;height:auto}
+/* ---- cleaner look ---- */
+:root{--orange:#2a9d8f;--yellow:#e9c46a;--teal:#2a9d8f;--cream:#faf7f2;--ink:#2b2f36;--pink:#e76f51;}
+body{background:#faf7f2;background-image:radial-gradient(circle at 0% 0%,#fdf0dc 0,transparent 38%),radial-gradient(circle at 100% 100%,#e3f3f0 0,transparent 38%);font-size:18px}
+.brand{font-size:17px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#2a9d8f;text-shadow:none;margin:8px 0 12px}
+.track{height:22px;margin:0 6px 10px}
+.track .bar{top:10px;height:3px;background:#e7e0d2}
+.track .fill{top:10px;height:3px;background:#2a9d8f}
+.track .car{font-size:19px;top:0}
+.track .flag{font-size:17px;top:0}
+.qcount{font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:#9a917f}
+.card{border-radius:20px;padding:22px 20px 20px;box-shadow:0 8px 30px rgba(60,50,30,.07);border:1px solid #efe8da}
+h1{font-size:26px;color:#1f6f66}
+h2{font-size:21px;font-weight:700}
+.qnr{background:#e3f3f0;color:#1f6f66;font-size:13px;font-weight:700;padding:3px 12px}
+.emo{font-size:42px}
+.stage{min-height:56px;margin:4px 0 12px}
+.cap{font-size:14px}
+label.fl{font-size:14px;font-weight:600;margin:14px 0 6px;color:#6a6454}
+input[type=text],input[type=number],textarea,.dates select{border:2px solid #e9e2d3;border-radius:12px;background:#fff}
+input:focus,textarea:focus{border-color:#2a9d8f;box-shadow:0 0 0 3px #cfeae6}
+.chip{border:2px solid #e9e2d3;background:#fff;border-radius:24px;font-size:16px;padding:9px 13px}
+.chip.on{background:#2a9d8f;border-color:#2a9d8f;transform:none}
+.stepper button{width:50px;height:50px;font-size:28px;box-shadow:none;background:#2a9d8f}
+.stepper button:active{transform:scale(.94);box-shadow:none}
+.stepper .val{font-size:38px}
+.sw.on{box-shadow:0 0 0 4px #2a9d8f}
+.nvt{border:2px solid #dff0ed;background:#f6fbfa;border-style:solid;border-radius:12px;font-size:16px}
+.btn{border-radius:14px;font-size:18px;min-height:54px}
+.btn.next{background:#2a9d8f;box-shadow:none}
+.btn.next:active{transform:scale(.98);box-shadow:none}
+.btn.next[disabled]{background:#d9d3c5;color:#8c8575;box-shadow:none}
+.btn.send{background:#e76f51;box-shadow:none}
+.btn.back{border:2px solid #e9e2d3;background:#fff}
+.nav{background:linear-gradient(0deg,#faf7f2 65%,transparent)}
+.hint{font-size:13px}
+.note{background:#f0f8f6;font-size:15px}
+h3.sec{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#2a9d8f}
+.unlock{font-size:22px;color:#2a9d8f}
+.juke{box-shadow:none;border-radius:14px}
+
 .dates{display:flex;gap:8px}
 .dates select{flex:1;font:inherit;font-size:18px;padding:12px 8px;border:3px solid #eadfcc;border-radius:16px;background:#fffdf8;color:#2b2a33;min-width:0}
 .rng{width:100%;margin-top:14px;accent-color:#ff8a3d;height:34px}
@@ -101,7 +141,7 @@ h3.sec{margin:22px 0 4px;color:#1fb5a8;font-size:18px}
 </head>
 <body>
 <div class="wrap">
-  <div class="brand">⭐ JoeJoe-quiz 2027 ⭐</div>
+  <div class="brand">JoeJoe-quiz 2027</div>
   <div id="prog" style="display:none">
     <div class="track"><div class="bar"></div><div class="fill" id="fill"></div><div class="car" id="car">🚗</div><div class="flag">🏁</div></div>
     <div class="qcount" id="qcount"></div>
@@ -401,7 +441,7 @@ function nextClick(){
   var s=STEPS[step];
   if(s.t==='ov')return send();
   var nxt=step+1;
-  if(s.t==='q'){var nr=s.q.nr;if(nr===11||nr===22||nr===33)confetti();if(fromOv){fromOv=false;nxt=STEP_OV;}}
+  if(s.t==='q'){var nr=s.q.nr;if(fromOv){fromOv=false;nxt=STEP_OV;}}
   go(nxt);
 }
 function backClick(){
