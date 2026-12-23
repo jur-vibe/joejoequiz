@@ -3,6 +3,7 @@
 const zlib = require('zlib');
 
 const MAIL_TO = process.env.MAIL_TO || 'jurjenijsseldijk@gmail.com';
+const MAIL_TO_2 = process.env.MAIL_TO_2 || 'rubenijsseldijk32@gmail.com';
 const MAIL_FROM = process.env.MAIL_FROM || 'JoeJoe-quiz <onboarding@resend.dev>';
 
 /* ---------- minimale xlsx-schrijver ---------- */
@@ -142,7 +143,9 @@ module.exports = async function handler(req, res) {
       res.status(400).json({ ok: false, error: 'Naam ontbreekt' });
       return;
     }
-    if (!process.env.RESEND_API_KEY) {
+    const targets = [{ key: process.env.RESEND_API_KEY, to: MAIL_TO }];
+    if (process.env.RESEND_API_KEY_2) targets.push({ key: process.env.RESEND_API_KEY_2, to: MAIL_TO_2 });
+    if (!targets[0].key) {
       res.status(500).json({ ok: false, error: 'RESEND_API_KEY ontbreekt op de server' });
       return;
     }
@@ -156,22 +159,30 @@ module.exports = async function handler(req, res) {
     const safeName = name.replace(/[\\\/:*?"<>|\n]/g, ' ');
     const xlsx = buildXlsx(name, when, rows);
     const filename = 'JoeJoe-quiz 2027 - ' + safeName + ' (' + stamp + ').xlsx';
+    const content = xlsx.toString('base64');
 
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: MAIL_FROM,
-        to: [MAIL_TO],
-        subject: 'JoeJoe-quiz 2027 - antwoorden van ' + safeName,
-        text: 'Antwoorden van ' + name + ' zijn binnen (' + when + ').\n\nHet xlsx-bestand zit als bijlage. Upload het in Google Drive en open met Google Spreadsheets als je er een Google Spreadsheet van wilt maken.',
-        attachments: [{ filename: filename, content: xlsx.toString('base64') }]
+    const results = await Promise.allSettled(
+      targets.map(async function (t) {
+        const r = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + t.key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: MAIL_FROM,
+            to: [t.to],
+            subject: 'JoeJoe-quiz 2027 - antwoorden van ' + safeName,
+            text: 'Antwoorden van ' + name + ' zijn binnen (' + when + ').\n\nHet xlsx-bestand zit als bijlage. Upload het in Google Drive en open met Google Spreadsheets als je er een Google Spreadsheet van wilt maken.',
+            attachments: [{ filename: filename, content: content }]
+          })
+        });
+        if (!r.ok) throw new Error('Resend ' + r.status + ': ' + (await r.text()));
+        return true;
       })
+    );
+    results.forEach(function (r, i) {
+      if (r.status === 'rejected') console.error('Mail ' + (i + 1) + ' mislukt', String(r.reason));
     });
-    if (!r.ok) {
-      const t = await r.text();
-      console.error('Resend fout', r.status, t);
-      res.status(502).json({ ok: false, error: 'Mail versturen mislukt (' + r.status + ')' });
+    if (results.every(function (r) { return r.status === 'rejected'; })) {
+      res.status(502).json({ ok: false, error: 'Mail versturen mislukt' });
       return;
     }
     res.status(200).json({ ok: true });
