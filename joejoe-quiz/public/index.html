@@ -137,7 +137,7 @@ h3.sec{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#2a9d8f}
 .note{background:#e8f7f5;border-radius:14px;padding:10px 12px;font-size:16px}
 h3.sec{margin:22px 0 4px;color:#1fb5a8;font-size:18px}
 
-.demo{margin-top:20px;background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 14px rgba(18,64,59,.14);text-align:left}.demok{font-size:13px;font-weight:800;letter-spacing:2px;color:#1f7a70}.demoq{margin:6px 0 16px;font-size:21px;font-weight:800;color:var(--ink)}.demon{margin-top:14px;text-align:center;font-size:15px;color:#3b5551}
+.demo{margin-top:20px;background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 14px rgba(18,64,59,.14);text-align:left}.demok{font-size:13px;font-weight:800;letter-spacing:2px;color:#1f7a70}.demoq{margin:0 0 16px;text-align:center;font-size:19px;font-weight:800;color:var(--ink)}.demon{margin-top:14px;text-align:center;font-size:15px;color:#3b5551}
 </style>
 </head>
 <body>
@@ -394,11 +394,11 @@ function render(){
   $('fill').style.width=(done/NQ*100)+'%';
   $('car').style.left=(done/NQ*96+2)+'%';
   $('qcount').textContent=(s.t==='ov'?'Bijna klaar!':(s.t==='name'?'Start':(s.t==='inter'?'Deel 2':(s.t==='q'?(s.q.part===1?'Deel 1 · Over jou':'Deel 2 · Over de familie'):''))));
-  back.style.visibility=(s.t==='welcome'||s.t==='done')?'hidden':'visible';
+  back.style.visibility='visible';back.style.display=(s.t==='welcome'||s.t==='done')?'none':'block';
   next.style.display=(s.t==='done')?'none':'block';
   next.className='btn next';next.textContent='Volgende →';
   if(s.t==='welcome'){
-    card.innerHTML='<h1>Welkom bij de JoeJoe-quiz 2027</h1><p>We zijn benieuwd naar jouw antwoorden op 33 vragen. Invullen duurt ongeveer 15 minuutjes!</p><div class="demo"><div class="demok">PROBEER ALVAST</div><div class="demoq">Hoeveel koppen koffie drink jij per dag?</div><div class="stepper"><button type="button" aria-label="Minder" onclick="demoStep(-1)">−</button><div class="val" id="demov">3</div><button type="button" aria-label="Meer" onclick="demoStep(1)">+</button></div><div class="demon">Zo gaat het bij alle vragen. Makkelijk toch? (Dit antwoord wordt niet bewaard.)</div></div>';
+    card.innerHTML='<h1>Welkom bij de JoeJoe-quiz 2027</h1><p>We zijn benieuwd naar jouw antwoorden op 33 vragen. Invullen duurt ongeveer 15 minuutjes!</p><div class="demo"><div class="demoq">Proefvraag: hoeveel koppen koffie per dag?</div><div class="stepper"><button type="button" aria-label="Minder" onclick="demoStep(-1)">−</button><div class="val" id="demov">3</div><button type="button" aria-label="Meer" onclick="demoStep(1)">+</button></div></div>';
     next.textContent="Aan de slag! 🚀";
   }else if(s.t==='name'){
     card.innerHTML='<h2>Eerst even kennismaken</h2><div class="stage"><div class="emo">👋</div></div><label class="fl">Hoe heet je? (voor- en achternaam)</label><input type="text" id="nm" value="'+esc(name)+'" placeholder="Jouw naam" maxlength="80" autocomplete="name">';
