@@ -86,7 +86,11 @@ function buildXlsx(name, when, rows) {
   lines.push('<row r="5">' + cell('A5', 'Nr', 4) + cell('B5', 'Vraag', 4) + cell('C5', 'Antwoord', 4) + '</row>');
   rows.forEach(function (r, i) {
     const n = 6 + i;
-    lines.push('<row r="' + n + '">' + cell('A' + n, r.nr, 1) + cell('B' + n, r.vraag, 1) + cell('C' + n, r.antwoord, 1) + '</row>');
+    if (r.kop) {
+      lines.push('<row r="' + n + '">' + cell('A' + n, '', 4) + cell('B' + n, r.kop, 4) + cell('C' + n, '', 4) + '</row>');
+    } else {
+      lines.push('<row r="' + n + '">' + cell('A' + n, r.nr, 1) + cell('B' + n, r.vraag, 1) + cell('C' + n, r.antwoord, 1) + '</row>');
+    }
   });
   const sheet =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
@@ -129,7 +133,7 @@ module.exports = async function handler(req, res) {
   }
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    if (!body || typeof body.name !== 'string' || !Array.isArray(body.rows) || body.rows.length > 40) {
+    if (!body || typeof body.name !== 'string' || !Array.isArray(body.rows) || body.rows.length > 60) {
       res.status(400).json({ ok: false, error: 'Ongeldige inzending' });
       return;
     }
@@ -143,6 +147,7 @@ module.exports = async function handler(req, res) {
       return;
     }
     const rows = body.rows.map(function (r) {
+      if (r && r.kop) return { kop: clean(r.kop, 100) };
       return { nr: clean(r && r.nr, 4), vraag: clean(r && r.vraag, 500), antwoord: clean(r && r.antwoord, 5000) };
     });
     const now = new Date();
