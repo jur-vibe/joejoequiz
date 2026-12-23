@@ -91,6 +91,12 @@ input.big{font-size:34px;text-align:center;font-weight:800;letter-spacing:3px;co
 .conf{position:fixed;top:-20px;z-index:99;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
 svg{max-width:100%;height:auto}
+.dates{display:flex;gap:8px}
+.dates select{flex:1;font:inherit;font-size:18px;padding:12px 8px;border:3px solid #eadfcc;border-radius:16px;background:#fffdf8;color:#2b2a33;min-width:0}
+.rng{width:100%;margin-top:14px;accent-color:#ff8a3d;height:34px}
+.note{background:#e8f7f5;border-radius:14px;padding:10px 12px;font-size:16px}
+h3.sec{margin:22px 0 4px;color:#1fb5a8;font-size:18px}
+
 </style>
 </head>
 <body>
@@ -111,98 +117,119 @@ svg{max-width:100%;height:auto}
 /* ---------- helpers ---------- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function $(id){return document.getElementById(id);}
-var KEY='joejoe2027';
+var KEY='joejoe2027v2';
 function load(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({step:step,name:name,a:A}));}catch(e){}}
 function clearSave(){try{localStorage.removeItem(KEY);}catch(e){}}
 
-var ANIMALS=[['🐶','Hond'],['🐱','Kat'],['🐰','Konijn'],['🐹','Hamster'],['🐦','Vogel'],['🐠','Vis'],['🐴','Paard'],['🐢','Schildpad']];
-var WILD=[['🦁','Leeuw'],['🐘','Olifant'],['🦉','Uil'],['🐺','Wolf'],['🦊','Vos'],['🐻','Beer'],['🐬','Dolfijn'],['🦥','Luiaard'],['🐕','Hond'],['🐈','Kat'],['🦋','Vlinder'],['🐧','Pinguïn']];
-var COLORS=[['Rood','#e63946'],['Blauw','#2a6fdb'],['Groen','#2e9e5b'],['Geel','#ffd23f'],['Wit','#f5f5f5'],['Zwart','#222'],['Grijs','#8a8f98'],['Zilver','#c5cbd3'],['Oranje','#ff8a3d'],['Bruin','#7a4a2a']];
+var FEARS=[['🕷️','Spinnen'],['🏔️','Hoogte'],['🐍','Slangen'],['🌊','Diep water'],['🌑','Het donker'],['✈️','Vliegen'],['🤡','Clowns'],['💉','Naalden'],['🐭','Muizen of ratten']];
+var INJ=[['⚽','Voetbal of hockey'],['🎿','Skiën'],['🚴','Fietsen'],['🏃','Hardlopen'],['🏐','Volleybal of basketbal'],['🏊','Zwemmen'],['🏋️','Sportschool'],['🎾','Tennis of squash']];
 var INSTR=[['🎹','Piano'],['🎸','Gitaar'],['🥁','Drums'],['🎻','Viool'],['🎺','Trompet'],['🪈','Fluit'],['🎷','Saxofoon'],['🪗','Accordeon'],['🎤','Zingen']];
+var HOE=[['👀','Gezien'],['💬','Gesproken'],['🤝','Handje geschud'],['🤳','Selfie gemaakt']];
+var MONTHS=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 function emojiOf(list,label){for(var i=0;i<list.length;i++){if(list[i][1]===label)return list[i][0];}return '';}
+function wie(nr,title,emoji){return {nr:nr,icon:emoji,title:title,stage:'emoji',emoji:emoji,part:2,
+  f:[{t:'text',k:'naam',label:'Naam van het familielid',ph:'Wie is het?'},{t:'area',k:'toel',label:'Toelichting',ph:'Waarom denk je dat?'}]};}
 
 /* ---------- vragen ---------- */
 var Q=[
-{nr:1,icon:'🎵',title:'Wat was de grootste hit uit jouw geboortejaar?',stage:'juke',
- f:[{t:'num',k:'jaar',label:'Jouw geboortejaar',min:1900,max:2008,big:true,ph:'1975'},
-    {t:'text',k:'hit',label:'De grootste hit (titel – artiest)',ph:'bijv. Nummer – Artiest'}]},
-{nr:2,icon:'🗺️',title:'Als een toerist aan je vraagt wat diegene moet bezoeken in je woonplaats, wat raad je diegene dan aan?',stage:'postcard',
- f:[{t:'text',k:'plaats',label:'Jouw woonplaats',ph:'bijv. Zwolle'},
-    {t:'text',k:'t1',label:'Tip 1',ph:'Dit moet je zien…'},
-    {t:'text',k:'t2',label:'Tip 2 (mag, hoeft niet)',opt:true,ph:'Ook leuk…'},
-    {t:'text',k:'t3',label:'Tip 3 (mag, hoeft niet)',opt:true,ph:'En als je tijd over hebt…'}]},
-{nr:3,icon:'🏷️',title:'Wat was je bijnaam vroeger? En hoe ben je eraan gekomen?',stage:'nametag',
- f:[{t:'text',k:'bn',label:'Mijn bijnaam',ph:'bijv. Pietje Puk'},
-    {t:'area',k:'verhaal',label:'Hoe kwam je eraan?',ph:'Vertel het verhaal…'}]},
-{nr:4,icon:'🚦',title:'Wat is je bijgebleven van je rijlessen? En hoeveel afrij-pogingen had je nodig?',stage:'light',
+{nr:1,icon:'🛂',title:'Wat zijn jouw voornamen?',stage:'passport',part:1,
+ f:[{t:'text',k:'vn',label:'Al je voornamen, ook de tweede en derde',ph:'bijv. Jan Pieter Willem'}]},
+{nr:2,icon:'🎂',title:'Wat is je geboortedatum?',stage:'cake',part:1,
+ f:[{t:'date',k:'dob',label:'Geboortedatum'}]},
+{nr:3,icon:'📏',title:'Wat is je lengte?',stage:'height',part:1,
+ f:[{t:'slider',k:'cm',label:'Schuif of tik op + en − (per centimeter)',min:0,max:250}]},
+{nr:4,icon:'🏠',title:'Wat is je adres?',stage:'house',part:1,
+ f:[{t:'text',k:'straat',label:'Straat en huisnummer',ph:'bijv. Dorpsstraat 12'},
+    {t:'text',k:'pc',label:'Postcode',ph:'1234 AB'},
+    {t:'text',k:'plaats',label:'Woonplaats',ph:'bijv. Zwolle'}]},
+{nr:5,icon:'🛂',title:'Wat is je geboorteplaats volgens jouw paspoort?',stage:'passport2',part:1,
+ f:[{t:'text',k:'plek',label:'Zoals het in je paspoort staat',ph:'bijv. Amsterdam'}]},
+{nr:6,icon:'🚦',title:'Hoeveel afrij-pogingen had je nodig?',stage:'light',part:1,
  nvt:'Ik heb geen rijbewijs',
- f:[{t:'step',k:'pog',label:'Aantal afrij-pogingen',min:1,max:20,start:1},
-    {t:'area',k:'bij',label:'Wat is je bijgebleven?',ph:'De instructeur, de eerste rotonde…'}]},
-{nr:5,icon:'🩹',title:'Bij welke blessure van jou hoort een sterk verhaal? Schrijf de blessure en het verhaal kort op.',stage:'plaster',
- nvt:'Nooit geblesseerd geweest',
- f:[{t:'chips',k:'bl',label:'Welke blessure?',opts:[['🦵','Been'],['💪','Arm'],['🦴','Rug'],['🤕','Hoofd'],['🦶','Voet of enkel'],['🖐️','Hand of pols'],['🦴','Sleutelbeen of schouder']],other:true},
-    {t:'area',k:'verhaal',label:'Het verhaal',ph:'Hoe gebeurde het?'}]},
-{nr:6,icon:'😱',title:'Wat heb jij op vakantie meegemaakt - waarvan je dacht: oei!',stage:'trip',
- f:[{t:'text',k:'waar',label:'Waar was dit?',ph:'bijv. Spanje'},
-    {t:'area',k:'verhaal',label:'Wat gebeurde er?',ph:'Oei…'}]},
-{nr:7,icon:'🌍',title:'Wat is de verste plek waar je ooit bent geweest, en wat maakte daar indruk?',stage:'globe',
- f:[{t:'text',k:'plek',label:'De verste plek',ph:'Plaats en land'},
-    {t:'area',k:'indruk',label:'Wat maakte indruk?',ph:'Vertel…'}]},
-{nr:8,icon:'🐾',title:'Welk huisdier uit je leven is jou het meest bijgebleven - en waarom?',stage:'pet',
- nvt:'Nooit een huisdier gehad',
- f:[{t:'chips',k:'dier',label:'Wat voor dier?',opts:ANIMALS,other:true},
-    {t:'text',k:'naam',label:'Hoe heette hij of zij?',ph:'Naam'},
-    {t:'area',k:'waarom',label:'Waarom is dit dier je bijgebleven?',ph:'Vertel…'}]},
-{nr:9,icon:'🎓',title:'Welke studie heb je gedaan - en wat wilde je als kind eigenlijk worden?',stage:'pair',
- f:[{t:'text',k:'kind',label:'Als kind wilde ik worden…',ph:'bijv. brandweerman'},
-    {t:'text',k:'studie',label:'Mijn studie',ph:'bijv. HBO Verpleegkunde'}]},
-{nr:10,icon:'🏡',title:'Als je een B&B zou openen in een ander land, waar dan? En hoe zou die heten?',stage:'bnb',
- f:[{t:'text',k:'land',label:'In welk land?',ph:'bijv. Oostenrijk'},
-    {t:'text',k:'naam',label:'Hoe heet jouw B&B?',ph:'bijv. Bij Oma Anneke'}]},
-{nr:11,icon:'🗞️',title:'Wat was je eerste bijbaan?',stage:'job',
- f:[{t:'text',k:'baan',label:'Mijn eerste bijbaan',ph:'bijv. Krantenwijk'},
-    {t:'num',k:'leeftijd',label:'Hoe oud was je toen?',min:6,max:80,ph:'15'}]},
-{nr:12,icon:'🌟',title:'Welke bekende persoon heb je in het echt ontmoet, of van heel dichtbij gezien?',stage:'star',
- nvt:'Nog nooit iemand bekends ontmoet',
- f:[{t:'text',k:'wie',label:'Wie?',ph:'Naam'},
-    {t:'chips',k:'hoe',label:'Hoe dichtbij?',opts:[['👀','Gezien'],['💬','Gesproken'],['🤝','Handje geschud'],['🤳','Selfie gemaakt']]},
-    {t:'area',k:'waar',label:'Waar en wanneer was dat?',ph:'Vertel…'}]},
-{nr:13,icon:'🚗',title:'Wat was je eerste auto: merk, kleur en verste reis ermee.',stage:'car',
- nvt:'Nog nooit een eigen auto gehad',
- f:[{t:'text',k:'merk',label:'Merk (en type)',ph:'bijv. Opel Kadett'},
-    {t:'color',k:'kleur',label:'Kleur'},
-    {t:'text',k:'reis',label:'Verste reis ermee',ph:'bijv. Zuid-Frankrijk'}]},
-{nr:14,icon:'🦁',title:'Als je een dier zou zijn, welk dier dan?',stage:'wild',
- f:[{t:'chips',k:'dier',label:'Kies je dier',opts:WILD,other:true},
-    {t:'text',k:'waarom',label:'Waarom dit dier?',ph:'Een korte reden'}]},
-{nr:15,icon:'🖋️',title:'Heb je een tatoeage? En wat is het verhaal erbij?',stage:'tat',
- f:[{t:'seg',k:'tat',label:'Heb je een tatoeage?',opts:['Ja','Nee']},
-    {t:'text',k:'waar',label:'Waar op je lijf?',ph:'bijv. linkerarm',showIf:function(a){return a.tat==='Ja';}},
-    {t:'area',k:'verhaal',label:'Het verhaal erbij',ph:'Vertel…',showIf:function(a){return a.tat==='Ja';}}]},
-{nr:16,icon:'🤢',title:'Welk eten lust jij écht niet - ook al zeggen anderen: ach lust je dat niet?',stage:'plate',
- f:[{t:'area',k:'eten',label:'Dit lust ik echt niet',ph:'Spruitjes, spinazie…'}]},
-{nr:17,icon:'☕',title:'Hoeveel koppen koffie per dag drink je op een gemiddelde dag?',stage:'mug',
+ f:[{t:'step',k:'pog',label:'Aantal afrij-pogingen',min:1,max:20,start:1}]},
+{nr:7,icon:'😨',title:'Wat is je grootste angst?',stage:'fear',part:1,
+ f:[{t:'chips',k:'angst',label:'Kies je grootste angst',opts:FEARS,other:true}]},
+{nr:8,icon:'🩹',title:'Wat is je meest erge sportblessure?',stage:'plaster',part:1,
+ nvt:'Nooit een sportblessure gehad',
+ f:[{t:'chips',k:'sport',label:'Bij welke sport?',opts:INJ,other:true},
+    {t:'area',k:'wat',label:'Wat was de blessure? (mag leeg)',opt:true,ph:'bijv. kruisbandblessure'}]},
+{nr:9,icon:'🖋️',title:'Heb je tatoeages? Zo ja; hoeveel?',stage:'tat',part:1,
+ f:[{t:'step',k:'n',label:'Aantal tatoeages (0 = geen)',min:0,max:30,start:1}]},
+{nr:10,icon:'☕',title:'Hoeveel koffie drink je gemiddeld per dag?',stage:'mug',part:1,
  f:[{t:'step',k:'n',label:'Koppen per dag',min:0,max:30,start:2}]},
-{nr:18,icon:'📦',title:'Hoe vaak in je leven ben je verhuisd en wat is daarvan de meest chaotische herinnering?',stage:'boxes',
- f:[{t:'step',k:'n',label:'Aantal keer verhuisd',min:0,max:50,start:3},
-    {t:'area',k:'verhaal',label:'De meest chaotische herinnering',ph:'Vertel…'}]},
-{nr:19,icon:'🎸',title:'Kun je een instrument bespelen? En welke zou je willen kunnen spelen?',stage:'music',
- f:[{t:'chips',k:'speel',label:'Dit kan ik spelen',multi:true,excl:'Niets',opts:INSTR.concat([['🤐','Niets']]),other:true},
-    {t:'chips',k:'wil',label:'Dit zou ik willen kunnen spelen',multi:true,opts:INSTR,other:true}]},
-{nr:20,icon:'💕',title:'Waar heb je je partner ontmoet? En was het liefde op het eerste gezicht?',stage:'heart',
+{nr:11,icon:'💕',title:'Waar heb je jouw partner ontmoet?',stage:'heart',part:1,
  nvt:'Geen partner',
- f:[{t:'text',k:'waar',label:'Waar ontmoet?',ph:'bijv. op het schoolplein'},
-    {t:'seg',k:'lov',label:'Liefde op het eerste gezicht?',opts:['Ja','Eerst niet','Nee']}]},
-{nr:21,icon:'🏅',title:'Welk verborgen talent heb jij dat de meeste mensen nog niet van je kennen?',stage:'talent',
- f:[{t:'area',k:'talent',label:'Mijn verborgen talent',ph:'Verras ons…'}]}
+ f:[{t:'text',k:'waar',label:'Waar ontmoet?',ph:'bijv. op het schoolplein'}]},
+{nr:12,icon:'🎓',title:'Wat voor een studie heb je gedaan?',stage:'study',part:1,
+ f:[{t:'text',k:'studie',label:'Mijn studie',ph:'bijv. HBO Verpleegkunde'}]},
+{nr:13,icon:'🌍',title:'Naar welk land buiten de EU ben je op vakantie geweest?',stage:'globe',part:1,
+ f:[{t:'text',k:'land',label:'Land (meerdere mag, met komma\'s)',ph:'bijv. Turkije, Marokko'}]},
+{nr:14,icon:'📦',title:'Hoe vaak ben je verhuisd?',stage:'boxes',part:1,
+ f:[{t:'step',k:'n',label:'Aantal keer verhuisd',min:0,max:50,start:3}]},
+{nr:15,icon:'🗞️',title:'Wat was je eerste bijbaantje?',stage:'job',part:1,
+ f:[{t:'text',k:'baan',label:'Mijn eerste bijbaantje',ph:'bijv. Krantenwijk'},
+    {t:'num',k:'leeftijd',label:'Hoe oud was je toen?',min:6,max:80,ph:'15'}]},
+{nr:16,icon:'🗑️',title:'Wat is je meest nutteloze aankoop ooit geweest?',stage:'tag',part:1,
+ f:[{t:'text',k:'wat',label:'Wat was het?',ph:'bijv. een ijsmachine'},
+    {t:'num',k:'euro',label:'Ongeveer hoeveel euro? (mag leeg)',opt:true,min:0,max:1000000,ph:'50'}]},
+{nr:17,icon:'🏫',title:'Ben je ooit uit de les gestuurd? Zo ja, wat was de reden?',stage:'board',part:1,
+ f:[{t:'seg',k:'jn',label:'Ooit uit de les gestuurd?',opts:['Ja','Nee']},
+    {t:'area',k:'reden',label:'Wat was de reden?',ph:'Vertel…',showIf:function(a){return a.jn==='Ja';}},
+    {t:'area',k:'toel',label:'Toelichting (mag leeg)',opt:true,ph:'Eventueel iets erbij…',showIf:function(a){return a.jn==='Nee';}}]},
+{nr:18,icon:'👻',title:'Wat zou je doen als je onzichtbaar was?',stage:'ghost',part:1,
+ f:[{t:'area',k:'doen',label:'Dit zou ik doen',ph:'Vertel…'}]},
+{nr:19,icon:'😴',title:'Wat is de gekste plek waar je ooit in slaap bent gevallen?',stage:'sleep',part:1,
+ f:[{t:'text',k:'plek',label:'De gekste plek',ph:'bijv. op de wc'}]},
+{nr:20,icon:'👶',title:'Wat wilde je als kind worden?',stage:'kid',part:1,
+ f:[{t:'text',k:'wil',label:'Als kind wilde ik worden…',ph:'bijv. brandweerman'}]},
+{nr:21,icon:'🏷️',title:'Wat was/is je bijnaam?',stage:'nametag',part:1,
+ f:[{t:'text',k:'bn',label:'Mijn bijnaam',ph:'bijv. Pietje Puk'}]},
+{nr:22,icon:'🏅',title:'Wat was/is jouw verborgen talent?',stage:'talent',part:1,
+ f:[{t:'area',k:'talent',label:'Mijn verborgen talent',ph:'Verras ons…'}]},
+{nr:23,icon:'💥',title:'Heb je ooit iets gebroken? Zo ja; wat?',stage:'broken',part:1,
+ f:[{t:'seg',k:'jn',label:'Ooit iets gebroken?',opts:['Ja','Nee']},
+    {t:'text',k:'wat',label:'Wat heb je gebroken?',ph:'bijv. een been, de vaas van oma',showIf:function(a){return a.jn==='Ja';}}]},
+{nr:24,icon:'🌟',title:'Heb je ooit een bekend persoon ontmoet? (Stuur een foto als bewijs)',stage:'star',part:1,
+ note:'📲 De foto stuur je apart via WhatsApp, niet via deze pagina.',
+ nvt:'Nog nooit een bekend persoon ontmoet',
+ f:[{t:'text',k:'wie',label:'Wie?',ph:'Naam'},
+    {t:'chips',k:'hoe',label:'Hoe dichtbij?',opts:HOE},
+    {t:'area',k:'waar',label:'Waar en wanneer? (mag leeg)',opt:true,ph:'Vertel…'}]},
+{nr:25,icon:'🎸',title:'Kun je een muziekinstrument bespelen? Zo ja, welke?',stage:'music',part:1,
+ f:[{t:'chips',k:'speel',label:'Dit kan ik spelen',multi:true,excl:'Niets',opts:INSTR.concat([['🤐','Niets']]),other:true}]},
+{nr:26,icon:'🌙',title:'Voor welk gerecht kun je \'s nachts wakker gemaakt worden?',stage:'meal',part:1,
+ f:[{t:'text',k:'gerecht',label:'Mijn gerecht',ph:'bijv. lasagne'}]},
+wie(27,'Wie is volgens jou het meest ijdel?','🪞'),
+wie(28,'Wie is volgens jou het meest geschikt om mee te doen met Expeditie Robinson?','🏝️'),
+wie(29,'Wie geeft volgens jou als eerste al zijn/haar geld uit bij het winnen van de loterij?','💸'),
+wie(30,'Wie is volgens jou het grootste feestbeest?','🪩'),
+wie(31,'Wie is volgens jou het meest sportief?','🏅'),
+wie(32,'Wie komt volgens jou het vaakst niet zijn/haar afspraken na?','⏰'),
+wie(33,'Wie is volgens jou het meest intelligent?','🧠')
 ];
+
+/* ---------- stappen ---------- */
+var STEPS=[{t:'welcome'},{t:'name'}];
+Q.forEach(function(q){if(q.nr===27)STEPS.push({t:'inter'});STEPS.push({t:'q',q:q});});
+STEPS.push({t:'ov'});STEPS.push({t:'done'});
+var NQ=Q.length,STEP_OV=STEPS.length-2,STEP_DONE=STEPS.length-1;
+function stepOfQ(nr){for(var i=0;i<STEPS.length;i++){if(STEPS[i].q&&STEPS[i].q.nr===nr)return i;}return 0;}
 
 /* ---------- state ---------- */
 var step=0,name='',A={},fromOv=false,sending=false,sent=false;
-var NQ=Q.length,STEP_OV=NQ+2,STEP_DONE=NQ+3; // 0 welkom,1 naam,2..22 vragen,23 overzicht,24 klaar
-function qOf(s){return Q[s-2];}
 function ans(nr){if(!A[nr])A[nr]={};return A[nr];}
+
+/* ---------- datum ---------- */
+function dobValid(a){
+  var d=a.dob_d,m=a.dob_m,y=a.dob_y;if(!d||!m||!y)return false;
+  var t=new Date(y,m-1,d);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d;
+}
+function ageOf(a){
+  if(!dobValid(a))return null;var now=new Date(),age=now.getFullYear()-a.dob_y;
+  if(now.getMonth()+1<a.dob_m||(now.getMonth()+1===a.dob_m&&now.getDate()<a.dob_d))age--;return age;
+}
+function meter(cm){return (cm/100).toFixed(2).replace('.',',')+' m';}
 
 /* ---------- validatie en samenvatting ---------- */
 function fieldVisible(f,a){return !f.showIf||f.showIf(a);}
@@ -212,55 +239,32 @@ function fieldOk(f,a){
   if(f.t==='text'||f.t==='area')return !!(v&&String(v).trim());
   if(f.t==='num'){var n=Number(v);return v!==undefined&&v!==''&&!isNaN(n)&&n>=f.min&&n<=f.max;}
   if(f.t==='step')return typeof v==='number';
+  if(f.t==='slider')return typeof v==='number'&&v>=50;
+  if(f.t==='date')return dobValid(a);
   if(f.t==='chips'){var o=a[f.k+'_o'];var hasO=!!(o&&o.trim());if(f.multi)return (v&&v.length>0)||hasO;return !!v||hasO;}
-  if(f.t==='color'||f.t==='seg')return !!v;
+  if(f.t==='seg')return !!v;
   return true;
 }
 function qOk(q){var a=ans(q.nr);if(q.nvt&&a._nvt)return true;for(var i=0;i<q.f.length;i++){var f=q.f[i];if(fieldVisible(f,a)&&!fieldOk(f,a))return false;}return true;}
+function pad(n){return (n<10?'0':'')+n;}
 function fval(f,a){
   var v=a[f.k];
   if(f.t==='chips'){var parts=f.multi?(v||[]).slice():(v?[v]:[]);var o=a[f.k+'_o'];if(o&&o.trim())parts.push(o.trim());return parts.join(', ');}
-  if(f.t==='step'||f.t==='num')return v===undefined?'':String(v);
+  if(f.t==='date')return dobValid(a)?pad(a.dob_d)+'-'+pad(a.dob_m)+'-'+a.dob_y:'';
+  if(f.t==='slider')return typeof v==='number'&&v>0?v+' cm ('+meter(v)+')':'';
+  if(f.t==='step'||f.t==='num')return (v===undefined||v==='')?'':String(v);
   return v?String(v).trim():'';
 }
 function summary(q){
   var a=ans(q.nr);
   if(q.nvt&&a._nvt)return q.nvt;
   var vis=q.f.filter(function(f){return fieldVisible(f,a)&&fval(f,a)!=='';});
-  if(vis.length===1&&q.f.length===1)return fval(vis[0],a);
-  return vis.map(function(f){return f.label+': '+fval(f,a);}).join('\n');
+  if(q.f.length===1&&vis.length===1)return fval(vis[0],a);
+  return vis.map(function(f){return f.label.replace(/ \(mag leeg\)$/,'')+': '+fval(f,a);}).join('\n');
 }
 
 /* ---------- stage illustraties (live) ---------- */
-function houseSvg(land,nm){
-  var l=(land||'').toLowerCase();
-  var hut=/oostenrijk|zwitser|tirol|beieren|duitsland|noorwegen|zweden|alpen/.test(l);
-  var villa=/spanje|spain|mallorca|ibiza|portugal|itali|grieken|frankrijk|kroati|turkije|malta|cyprus/.test(l);
-  var s=nm?nm:'Jouw B&B';var fs=Math.max(9,Math.min(15,Math.floor(190/Math.max(8,s.length))));
-  var sign='<rect x="30" y="150" width="180" height="30" rx="7" fill="#fff6dc" stroke="#8a5a2b" stroke-width="3"/><text x="120" y="170" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="#4a2f12" font-family="Trebuchet MS,Arial">'+esc(s.slice(0,28))+'</text>';
-  var body='';
-  if(hut){
-    body='<polygon points="30,88 120,22 210,88" fill="#8a4b2a"/><polygon points="52,76 120,26 188,76 176,76 120,36 64,76" fill="#fff"/>'+
-    '<rect x="48" y="86" width="144" height="62" fill="#b5763a" stroke="#7a4a1f" stroke-width="3"/>'+
-    '<line x1="48" y1="102" x2="192" y2="102" stroke="#8d5a28" stroke-width="2"/><line x1="48" y1="118" x2="192" y2="118" stroke="#8d5a28" stroke-width="2"/><line x1="48" y1="134" x2="192" y2="134" stroke="#8d5a28" stroke-width="2"/>'+
-    '<rect x="105" y="108" width="30" height="40" rx="3" fill="#5a3515"/><rect x="62" y="100" width="28" height="24" fill="#cdeaf7" stroke="#e63946" stroke-width="5"/><rect x="150" y="100" width="28" height="24" fill="#cdeaf7" stroke="#e63946" stroke-width="5"/>'+
-    '<text x="76" y="95" font-size="12" text-anchor="middle">❤️</text><text x="164" y="95" font-size="12" text-anchor="middle">❤️</text>'+
-    '<text x="22" y="148" font-size="26">🌲</text><text x="196" y="148" font-size="26">🌲</text>';
-  }else if(villa){
-    body='<polygon points="28,84 52,56 188,56 212,84" fill="#c8643b"/>'+
-    '<rect x="40" y="84" width="160" height="64" fill="#fffaf0" stroke="#d8cdb8" stroke-width="3"/>'+
-    '<path d="M104 148 V118 a16 16 0 0 1 32 0 V148 Z" fill="#7a4a2a"/><rect x="56" y="98" width="30" height="26" fill="#cdeaf7" stroke="#2a6fdb" stroke-width="5"/><rect x="154" y="98" width="30" height="26" fill="#cdeaf7" stroke="#2a6fdb" stroke-width="5"/>'+
-    '<text x="12" y="146" font-size="30">🌴</text><text x="196" y="146" font-size="30">🌺</text><text x="190" y="50" font-size="22">☀️</text>';
-  }else{
-    body='<polygon points="32,88 120,28 208,88" fill="#d65a4a"/><rect x="50" y="86" width="140" height="62" fill="#ffe7b8" stroke="#c9a76a" stroke-width="3"/>'+
-    '<rect x="104" y="108" width="32" height="40" rx="3" fill="#8a5a2b"/><rect x="64" y="100" width="26" height="22" fill="#cdeaf7" stroke="#8a5a2b" stroke-width="4"/><rect x="150" y="100" width="26" height="22" fill="#cdeaf7" stroke="#8a5a2b" stroke-width="4"/><rect x="156" y="40" width="14" height="30" fill="#a05a3a"/>';
-  }
-  return '<svg viewBox="0 0 240 190" width="250">'+body+sign+'</svg>';
-}
-function carSvg(hex){
-  return '<svg viewBox="0 0 200 100" width="220"><path d="M20 70 L28 50 Q34 36 52 36 L82 36 L104 18 Q110 14 120 14 L150 14 Q162 14 168 24 L180 52 Q192 56 190 70 Z" fill="'+hex+'" stroke="#333" stroke-width="3"/>'+
-  '<path d="M90 36 L110 22 L146 22 L160 36 Z" fill="#d9f0fb" stroke="#333" stroke-width="2"/><circle cx="58" cy="72" r="15" fill="#333"/><circle cx="58" cy="72" r="6" fill="#ccc"/><circle cx="150" cy="72" r="15" fill="#333"/><circle cx="150" cy="72" r="6" fill="#ccc"/></svg>';
-}
+function carSvg(){return '';}
 function mugSvg(n){
   var pct=Math.min(10,n||0)/10,h=68*pct,y=100-h;
   var steam=(n>0)?'<path d="M45 26 q-6 -8 0 -14 q6 -6 0 -12" stroke="#bbb" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M62 26 q-6 -8 0 -14 q6 -6 0 -12" stroke="#bbb" stroke-width="3" fill="none" stroke-linecap="round"/>':'';
@@ -271,33 +275,39 @@ function mugSvg(n){
 }
 function stageHTML(q,a){
   var s=q.stage,T=function(x){return esc(x||'');};
-  if(s==='juke')return '<div class="juke"><div class="y">🎵 '+T(a.jaar||'????')+' 🎵</div><small>'+T(a.hit||'…')+'</small></div>';
-  if(s==='postcard'){var tips=[a.t1,a.t2,a.t3].filter(function(x){return x&&x.trim();}).map(function(x){return '<li>'+T(x)+'</li>';}).join('');
-    return '<div class="postcard"><span class="stamp">✉️</span><b>Groeten uit '+T(a.plaats||'…')+'!</b><ol>'+(tips||'<li>…</li>')+'</ol></div>';}
-  if(s==='nametag')return '<div class="tag"><small>HALLO, IK BEN</small><div class="nm">'+T(a.bn||'…')+'</div></div>';
+  if(s==='passport')return '<div class="emo">🛂</div><div class="cap">'+T(a.vn)+'</div>';
+  if(s==='passport2')return '<div class="emo">🛂</div><div class="cap">'+T(a.plek)+'</div>';
+  if(s==='cake'){var ag=ageOf(a);return '<div class="emo">🎂</div><div class="cap">'+(ag===null?'Kies dag, maand en jaar':'Je bent '+ag+' jaar!')+'</div>';}
+  if(s==='height'){var cm=a.cm||0;var fs=20+Math.round(cm/250*70);return '<div style="height:100px;display:flex;align-items:flex-end"><span style="font-size:'+fs+'px;line-height:1;transition:font-size .2s">🧍</span></div><div class="cap" style="font-size:22px;font-weight:800;color:#2b2a33">'+meter(cm)+'</div>';}
+  if(s==='house')return '<div class="emo">🏠</div><div class="cap">'+T(a.straat)+(a.plaats?', '+T(a.plaats):'')+'</div>';
   if(s==='light'){var p=a.pog,c=p===undefined?'r':(p<=2?'g':(p<=4?'y':'r'));
     return '<div class="stoplight"><i class="r'+(c==='r'?' on':'')+'"></i><i class="y'+(c==='y'?' on':'')+'"></i><i class="g'+(c==='g'?' on':'')+'"></i></div><div class="cap">'+(p===undefined?'Hoeveel pogingen had je nodig?':(p===1?'In één keer! 😎':'Poging '+p+' was raak!'))+'</div>';}
-  if(s==='plaster'){var e=emojiOf(Q[4].f[0].opts,a.bl);return '<div class="emo">🩹 '+(e||'')+'</div>';}
-  if(s==='trip')return '<div class="emo">🧳</div><div class="cap">'+T(a.waar)+'</div>';
-  if(s==='globe')return '<div class="emo"><span class="spin">🌍</span></div><div class="cap">'+T(a.plek)+'</div>';
-  if(s==='pet'){var em=emojiOf(ANIMALS,a.dier)||'🐾';return '<div class="emo">'+em+'</div><div class="cap">'+T(a.naam)+'</div>';}
-  if(s==='pair')return '<div class="pair"><div>👶<br>'+T(a.kind||'…')+'</div><div class="arr">➜</div><div>🎓<br>'+T(a.studie||'…')+'</div></div>';
-  if(s==='bnb')return houseSvg(a.land,a.naam);
-  if(s==='job')return '<div class="emo">🗞️</div><div class="cap">'+T(a.baan)+(a.leeftijd?' — op je '+T(a.leeftijd)+'e':'')+'</div>';
-  if(s==='star')return '<div class="emo"><span class="spin">🌟</span></div><div class="cap">'+T(a.wie)+'</div>';
-  if(s==='car'){var hex='#bbbbbb';for(var i=0;i<COLORS.length;i++){if(COLORS[i][0]===a.kleur)hex=COLORS[i][1];}return carSvg(hex);}
-  if(s==='wild'){var w=emojiOf(WILD,a.dier)||'🐾';return '<div class="emo">'+w+'</div><div class="cap">'+T(a.dier)+'</div>';}
-  if(s==='tat'){return '<div class="emo">'+(a.tat==='Ja'?'🖋️💪':(a.tat==='Nee'?'🙅':'🖋️'))+'</div>';}
-  if(s==='plate')return '<div class="emo">🍽️🚫</div>';
+  if(s==='fear'){var e=emojiOf(FEARS,a.angst);return '<div class="emo">😨 '+(e||'')+'</div>';}
+  if(s==='plaster'){var e2=emojiOf(INJ,a.sport);return '<div class="emo">🩹 '+(e2||'')+'</div>';}
+  if(s==='tat')return '<div class="emo">'+(a.n===0?'🙅':'🖋️')+'</div><div class="cap">'+(a.n===undefined?'Tik op + of −':(a.n===0?'Geen tatoeages':a.n+(a.n===1?' tatoeage':' tatoeages')))+'</div>';
   if(s==='mug')return mugSvg(a.n)+'<div class="cap">'+(a.n===undefined?'Tik op + of −':a.n+(a.n===1?' kop':' koppen'))+'</div>';
-  if(s==='boxes'){var n=Math.min(8,a.n||0);return '<div class="emo"><span class="'+(a.verhaal?'shake':'')+'">'+(n?new Array(n+1).join('📦'):'📦')+'</span></div>';}
-  if(s==='music'){var m=(a.speel||[]).concat(a.wil||[]);var es=m.map(function(x){return emojiOf(INSTR,x);}).filter(Boolean).slice(0,5).join(' ');return '<div class="emo">'+(es||'🎶')+'</div>';}
-  if(s==='heart'){var sz=a.lov==='Ja'?'88px':(a.lov==='Eerst niet'?'68px':'54px');return '<div style="font-size:'+sz+';line-height:1.1;transition:font-size .3s">'+(a.lov==='Nee'?'💔':'❤️')+'</div>';}
+  if(s==='heart')return '<div class="emo">❤️</div><div class="cap">'+T(a.waar)+'</div>';
+  if(s==='study')return '<div class="emo">🎓</div><div class="cap">'+T(a.studie)+'</div>';
+  if(s==='globe')return '<div class="emo"><span class="spin">🌍</span></div><div class="cap">'+T(a.land)+'</div>';
+  if(s==='boxes'){var n=Math.min(8,a.n||0);return '<div class="emo"><span>'+(n?new Array(n+1).join('📦'):'📦')+'</span></div><div class="cap">'+(a.n===undefined?'Tik op + of −':a.n+'x verhuisd')+'</div>';}
+  if(s==='job')return '<div class="emo">🗞️</div><div class="cap">'+T(a.baan)+(a.leeftijd?' — op je '+T(a.leeftijd)+'e':'')+'</div>';
+  if(s==='tag')return '<div class="emo">🗑️</div><div class="cap">'+T(a.wat)+(a.euro?' — € '+T(a.euro):'')+'</div>';
+  if(s==='board')return '<div class="emo">'+(a.jn==='Ja'?'🚪🏃':'🏫')+'</div>';
+  if(s==='ghost'){var op=Math.max(0.12,1-((a.doen||'').length/90));return '<div class="emo" style="opacity:'+op+';transition:opacity .3s">👻</div>';}
+  if(s==='sleep')return '<div class="emo"><span class="shake">😴</span></div><div class="cap">'+T(a.plek)+'</div>';
+  if(s==='kid')return '<div class="emo">👶</div><div class="cap">'+T(a.wil)+'</div>';
+  if(s==='nametag')return '<div class="tag"><small>HALLO, IK BEN</small><div class="nm">'+T(a.bn||'…')+'</div></div>';
   if(s==='talent'){var ok=a.talent&&a.talent.trim().length>=3;return ok?'<div class="unlock">🏅 Talent unlocked! ✨</div>':'<div class="emo">🔒</div>';}
+  if(s==='broken')return '<div class="emo">'+(a.jn==='Ja'?'💥':(a.jn==='Nee'?'🙌':'🔨'))+'</div><div class="cap">'+T(a.wat)+'</div>';
+  if(s==='star')return '<div class="emo"><span class="spin">🌟</span></div><div class="cap">'+T(a.wie)+'</div>';
+  if(s==='music'){var m=(a.speel||[]);var es=m.map(function(x){return emojiOf(INSTR,x);}).filter(Boolean).slice(0,5).join(' ');return '<div class="emo">'+(es||'🎶')+'</div>';}
+  if(s==='meal')return '<div class="emo">🍽️🌙</div><div class="cap">'+T(a.gerecht)+'</div>';
+  if(s==='emoji')return '<div class="emo">'+q.emoji+'</div><div class="cap">'+T(a.naam)+'</div>';
   return '';
 }
 
 /* ---------- renderen ---------- */
+function opt(v,label,sel){return '<option value="'+v+'"'+(sel?' selected':'')+'>'+label+'</option>';}
 function fieldHTML(q,f,a){
   var k=f.k,v=a[k],h='';
   var dis=(q.nvt&&a._nvt)?' disabled':'';
@@ -305,60 +315,72 @@ function fieldHTML(q,f,a){
   h+='<label class="fl">'+esc(f.label)+'</label>';
   if(f.t==='text')h+='<input type="text" data-k="'+k+'" value="'+esc(v||'')+'" placeholder="'+esc(f.ph||'')+'" maxlength="200" autocomplete="off"'+dis+'>';
   else if(f.t==='area')h+='<textarea data-k="'+k+'" placeholder="'+esc(f.ph||'')+'" maxlength="2000"'+dis+'>'+esc(v||'')+'</textarea>';
-  else if(f.t==='num')h+='<input type="number" inputmode="numeric" '+(f.big?'class="big" ':'')+'data-k="'+k+'" min="'+f.min+'" max="'+f.max+'" value="'+esc(v===undefined?'':v)+'" placeholder="'+esc(f.ph||'')+'"'+dis+'>';
+  else if(f.t==='num')h+='<input type="number" inputmode="numeric" data-k="'+k+'" min="'+f.min+'" max="'+f.max+'" value="'+esc(v===undefined?'':v)+'" placeholder="'+esc(f.ph||'')+'"'+dis+'>';
   else if(f.t==='step')h+='<div class="stepper"><button type="button" data-step="'+k+'" data-d="-1"'+dis+'>−</button><div class="val'+(v===undefined?' unset':'')+'">'+(v===undefined?'tik + of −':v)+'</div><button type="button" data-step="'+k+'" data-d="1"'+dis+'>+</button></div>';
+  else if(f.t==='slider')h+='<div class="stepper"><button type="button" data-sl="'+k+'" data-d="-1"'+dis+'>−</button><div class="val" style="min-width:150px;font-size:34px">'+meter(v||0)+'</div><button type="button" data-sl="'+k+'" data-d="1"'+dis+'>+</button></div><input type="range" class="rng" data-k="'+k+'" min="'+f.min+'" max="'+f.max+'" step="1" value="'+(v||0)+'"'+dis+'>';
+  else if(f.t==='date'){
+    var days='<option value="">Dag</option>',mons='<option value="">Maand</option>',yrs='<option value="">Jaar</option>',i;
+    for(i=1;i<=31;i++)days+=opt(i,i,a.dob_d===i);
+    for(i=0;i<12;i++)mons+=opt(i+1,MONTHS[i],a.dob_m===i+1);
+    for(i=2008;i>=1925;i--)yrs+=opt(i,i,a.dob_y===i);
+    h+='<div class="dates"><select data-k="dob_d">'+days+'</select><select data-k="dob_m">'+mons+'</select><select data-k="dob_y">'+yrs+'</select></div>';
+  }
   else if(f.t==='chips'){
     h+='<div class="chips">'+f.opts.map(function(o){var on=f.multi?((v||[]).indexOf(o[1])>-1):(v===o[1]);return '<button type="button" class="chip'+(on?' on':'')+'" data-chip="'+k+'" data-v="'+esc(o[1])+'"'+dis+'>'+o[0]+' '+esc(o[1])+'</button>';}).join('')+'</div>';
     if(f.other)h+='<input type="text" data-k="'+k+'_o" style="margin-top:10px" value="'+esc(a[k+'_o']||'')+'" placeholder="Iets anders? Typ het hier"'+dis+'>';
   }
-  else if(f.t==='color')h+='<div class="swatches">'+COLORS.map(function(c){return '<button type="button" class="sw'+(v===c[0]?' on':'')+'" title="'+c[0]+'" data-color="'+c[0]+'" style="background:'+c[1]+'"'+dis+'></button>';}).join('')+'</div>'+(v?'<div class="cap">'+esc(v)+'</div>':'');
   else if(f.t==='seg')h+='<div class="seg">'+f.opts.map(function(o){return '<button type="button" class="chip'+(v===o?' on':'')+'" data-seg="'+k+'" data-v="'+esc(o)+'"'+dis+'>'+esc(o)+'</button>';}).join('')+'</div>';
   return h;
 }
 function renderQ(q){
   var a=ans(q.nr);
-  var h='<span class="qnr">Vraag '+q.nr+' van '+NQ+'</span> <span style="font-size:26px">'+q.icon+'</span><h2>'+esc(q.title)+'</h2><div class="stage" id="stage">'+stageHTML(q,a)+'</div>';
+  var h='<span class="qnr">Vraag '+q.nr+' van '+NQ+'</span> <span style="font-size:26px">'+q.icon+'</span><h2>'+esc(q.title)+'</h2>';
+  if(q.note)h+='<p class="note">'+esc(q.note)+'</p>';
+  h+='<div class="stage" id="stage">'+stageHTML(q,a)+'</div>';
   h+=q.f.map(function(f){return fieldHTML(q,f,a);}).join('');
   if(q.nvt)h+='<label class="nvt"><input type="checkbox" id="nvt"'+(a._nvt?' checked':'')+'><span>'+esc(q.nvt)+'</span></label>';
   $('card').innerHTML=h;
 }
+function curStep(){return STEPS[step];}
+function curQ(){var s=STEPS[step];return s&&s.t==='q'?s.q:null;}
 function render(){
-  var card=$('card'),back=$('back'),next=$('next');
-  var inQ=step>=2&&step<=NQ+1;
+  var card=$('card'),back=$('back'),next=$('next'),s=STEPS[step];
   $('prog').style.display=(step>=1&&step<=STEP_OV)?'block':'none';
-  var done=Math.max(0,Math.min(NQ,step-1));
+  var done=0;
+  if(s.t==='q')done=s.q.nr-1;else if(s.t==='inter')done=26;else if(s.t==='ov')done=NQ;
   $('fill').style.width=(done/NQ*100)+'%';
   $('car').style.left=(done/NQ*96+2)+'%';
-  $('qcount').textContent=(step===STEP_OV?'Bijna klaar!':(step===1?'Start':''));
-  back.style.visibility=(step===0||step===STEP_DONE)?'hidden':'visible';
-  next.style.display=(step===STEP_DONE)?'none':'block';
-  next.className='btn next';
-  next.textContent='Volgende →';
-  if(step===0){
-    card.innerHTML='<h1>Welkom bij de JoeJoe-quiz 2027</h1><div class="stage"><div class="emo">🎉🧩🎈</div></div><p>We zijn benieuwd naar jouw antwoorden op 21 vragen. Invullen duurt ongeveer 10 minuutjes!</p>';
+  $('qcount').textContent=(s.t==='ov'?'Bijna klaar!':(s.t==='name'?'Start':(s.t==='inter'?'Deel 2':(s.t==='q'?(s.q.part===1?'Deel 1 · Over jou':'Deel 2 · Over de familie'):''))));
+  back.style.visibility=(s.t==='welcome'||s.t==='done')?'hidden':'visible';
+  next.style.display=(s.t==='done')?'none':'block';
+  next.className='btn next';next.textContent='Volgende →';
+  if(s.t==='welcome'){
+    card.innerHTML='<h1>Welkom bij de JoeJoe-quiz 2027</h1><div class="stage"><div class="emo">🎉🧩🎈</div></div><p>We zijn benieuwd naar jouw antwoorden op 33 vragen. Invullen duurt ongeveer 15 minuutjes!</p>';
     next.textContent="Aan de slag! 🚀";
-  }else if(step===1){
+  }else if(s.t==='name'){
     card.innerHTML='<h2>Eerst even kennismaken</h2><div class="stage"><div class="emo">👋</div></div><label class="fl">Hoe heet je? (voor- en achternaam)</label><input type="text" id="nm" value="'+esc(name)+'" placeholder="Jouw naam" maxlength="80" autocomplete="name">';
-  }else if(inQ){
-    renderQ(qOf(step));
-    next.textContent=(step===NQ+1)?'Naar het overzicht →':'Volgende →';
-  }else if(step===STEP_OV){
+  }else if(s.t==='q'){
+    renderQ(s.q);
+  }else if(s.t==='inter'){
+    card.innerHTML='<span class="qnr">Deel 2</span><h1>Over de familie</h1><div class="stage"><div class="emo">👨‍👩‍👧‍👦</div></div><p><b>Geef bij elk volgend antwoord een toelichting!</b></p><p>Je mag ook jezelf kiezen.</p>';
+    next.textContent='Aan de slag →';
+  }else if(s.t==='ov'){
     var h='<h2>Check je antwoorden 👀</h2><p>Naam: <b>'+esc(name)+'</b></p>';
-    h+=Q.map(function(q){return '<div class="ov"><div class="t">'+q.nr+'. '+esc(q.title)+'</div><div class="a">'+esc(summary(q))+'</div><button type="button" data-edit="'+(q.nr+1)+'">✏️ Aanpassen</button></div>';}).join('');
+    h+=Q.map(function(q){return (q.nr===1?'<h3 class="sec">Deel 1 · Over jou</h3>':'')+(q.nr===27?'<h3 class="sec">Deel 2 · Over de familie</h3>':'')+'<div class="ov"><div class="t">'+q.nr+'. '+esc(q.title)+'</div><div class="a">'+esc(summary(q))+'</div><button type="button" data-edit="'+q.nr+'">✏️ Aanpassen</button></div>';}).join('');
     h+='<div id="err"></div>';
     card.innerHTML=h;
     next.textContent='Verstuur je antwoorden 🚀';next.className='btn next send';
-  }else if(step===STEP_DONE){
+  }else if(s.t==='done'){
     card.innerHTML='<h1>Gelukt! 🎉</h1><div class="stage"><div class="emo">🥳🏆🎈</div></div><p>Bedankt, '+esc(name)+'! Je antwoorden zijn verstuurd. Tot op de familiedag!</p>';
   }
   updateNext();
   window.scrollTo(0,0);
 }
 function updateNext(){
-  var next=$('next'),ok=true,hint='';
-  if(step===1){ok=name.trim().length>=2;hint=ok?'':'Vul eerst je naam in';}
-  else if(step>=2&&step<=NQ+1){ok=qOk(qOf(step));hint=ok?'':'Vul de blokjes in om door te gaan';}
-  else if(step===STEP_OV){ok=!sending;}
+  var next=$('next'),ok=true,hint='',s=STEPS[step],q=curQ();
+  if(s.t==='name'){ok=name.trim().length>=2;hint=ok?'':'Vul eerst je naam in';}
+  else if(q){ok=qOk(q);hint=ok?'':'Vul de blokjes in om door te gaan';}
+  else if(s.t==='ov'){ok=!sending;}
   next.disabled=!ok;
   $('hint').textContent=hint;
 }
@@ -376,19 +398,26 @@ function confetti(){
 function go(s){step=s;save();render();}
 function nextClick(){
   if($('next').disabled)return;
-  if(step===STEP_OV){return send();}
+  var s=STEPS[step];
+  if(s.t==='ov')return send();
   var nxt=step+1;
-  if(step>=2&&step<=NQ+1){var nr=step-1;if(nr===7||nr===14||nr===21)confetti();if(fromOv){fromOv=false;nxt=STEP_OV;}}
+  if(s.t==='q'){var nr=s.q.nr;if(nr===11||nr===22||nr===33)confetti();if(fromOv){fromOv=false;nxt=STEP_OV;}}
   go(nxt);
 }
 function backClick(){
-  if(step>=2&&step<=NQ+1&&fromOv){fromOv=false;return go(STEP_OV);}
+  var s=STEPS[step];
+  if(s.t==='q'&&fromOv){fromOv=false;return go(STEP_OV);}
   if(step>0)go(step-1);
 }
 function send(){
   if(sending)return;
   sending=true;updateNext();$('next').textContent='Bezig met versturen…';
-  var rows=Q.map(function(q){return {nr:q.nr,vraag:q.title,antwoord:summary(q)};});
+  var rows=[];
+  Q.forEach(function(q){
+    if(q.nr===1)rows.push({kop:'Deel 1 - Over jou'});
+    if(q.nr===27)rows.push({kop:'Deel 2 - Over de familie'});
+    rows.push({nr:q.nr,vraag:q.title,antwoord:summary(q)});
+  });
   var payload={name:name.trim(),rows:rows};
   var ok=function(){sending=false;sent=true;clearSave();confetti();step=STEP_DONE;render();};
   var fail=function(e){sending=false;render();var el=$('err');if(el)el.innerHTML='<div class="err">Versturen is niet gelukt. Je antwoorden zijn bewaard, probeer het zo nog eens. ('+esc(e&&e.message?e.message:e)+')</div>';};
@@ -399,26 +428,37 @@ function send(){
 }
 
 /* ---------- events ---------- */
-document.addEventListener('input',function(e){
+function findField(q,k){
+  for(var i=0;i<q.f.length;i++){var f=q.f[i];if(f.k===k||(f.t==='date'&&k.indexOf(f.k+'_')===0))return f;}
+  return null;
+}
+function onInput(e){
   var t=e.target;
   if(t.id==='nm'){name=t.value;save();updateNext();return;}
   if(!t.dataset||!t.dataset.k)return;
-  var q=qOf(step);if(!q)return;var a=ans(q.nr);
-  var f=null;for(var i=0;i<q.f.length;i++){if(q.f[i].k===t.dataset.k)f=q.f[i];}
+  var q=curQ();if(!q)return;var a=ans(q.nr);
+  var f=findField(q,t.dataset.k);
   var val=t.value;
-  if(f&&f.t==='num'){val=t.value===''?undefined:Number(t.value);}
+  if(f&&(f.t==='num'||f.t==='slider'))val=t.value===''?undefined:Number(t.value);
+  if(f&&f.t==='date')val=t.value===''?undefined:Number(t.value);
   a[t.dataset.k]=val;save();
   var st=$('stage');if(st)st.innerHTML=stageHTML(q,a);
+  if(f&&f.t==='slider'){var vv=document.querySelector('.stepper .val');if(vv)vv.textContent=meter(val||0);}
   updateNext();
+}
+document.addEventListener('input',onInput);
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='nvt'){var q=curQ(),a=ans(q.nr);a._nvt=t.checked;save();renderQ(q);updateNext();return;}
+  if(t.tagName==='SELECT'){onInput(e);}
 });
 document.addEventListener('keydown',function(e){
-  if(e.key==='Enter'&&e.target&&(e.target.tagName==='INPUT')&&e.target.type!=='checkbox'){e.preventDefault();nextClick();}
+  if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'&&e.target.type!=='range'){e.preventDefault();nextClick();}
 });
 document.addEventListener('click',function(e){
   var t=e.target.closest?e.target.closest('button,input,label'):null;if(!t)return;
-  var q=qOf(step);
-  if(t.dataset&&t.dataset.edit){fromOv=true;return go(Number(t.dataset.edit));}
-  if(!q)return;var a=ans(q.nr);
+  if(t.dataset&&t.dataset.edit){fromOv=true;return go(stepOfQ(Number(t.dataset.edit)));}
+  var q=curQ();if(!q)return;var a=ans(q.nr);
   if(t.dataset.chip){
     var f=q.f.filter(function(x){return x.k===t.dataset.chip;})[0],v=t.dataset.v;
     if(f.multi){var arr=(a[f.k]||[]).slice(),i=arr.indexOf(v);
@@ -427,16 +467,15 @@ document.addEventListener('click',function(e){
     else a[f.k]=(a[f.k]===v)?undefined:v;
     save();renderQ(q);updateNext();
   }else if(t.dataset.seg){a[t.dataset.seg]=t.dataset.v;save();renderQ(q);updateNext();}
-  else if(t.dataset.color){a.kleur=t.dataset.color;save();renderQ(q);updateNext();}
+  else if(t.dataset.sl){
+    var fl=q.f.filter(function(x){return x.k===t.dataset.sl;})[0],d2=Number(t.dataset.d);
+    a[fl.k]=Math.max(fl.min,Math.min(fl.max,(a[fl.k]||0)+d2));save();renderQ(q);updateNext();
+  }
   else if(t.dataset.step){
     var fs=q.f.filter(function(x){return x.k===t.dataset.step;})[0],d=Number(t.dataset.d),cur=a[fs.k];
     if(cur===undefined)cur=(d>0)?Math.max(fs.min,fs.start):fs.min; else cur=Math.max(fs.min,Math.min(fs.max,cur+d));
-    if(a[fs.k]===undefined&&d>0)cur=Math.max(fs.min,fs.start);
     a[fs.k]=cur;save();renderQ(q);updateNext();
   }
-});
-document.addEventListener('change',function(e){
-  if(e.target.id==='nvt'){var q=qOf(step),a=ans(q.nr);a._nvt=e.target.checked;save();renderQ(q);updateNext();}
 });
 $('next').addEventListener('click',nextClick);
 $('back').addEventListener('click',backClick);
